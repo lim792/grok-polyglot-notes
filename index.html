@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grok Polyglot Notes</title>
+    <meta
+      name="description"
+      content="Record a voice note in any language, get a transcript and summary, and hear it read back in another language."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <img src="favicon.svg" alt="" width="36" height="36" />
+        <div>
+          <p class="brand-kicker">Voice notes, any language</p>
+          <h1>Grok Polyglot Notes</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <p id="mode-badge" class="mode-badge" data-mode="demo">Demo mode</p>
+        <button type="button" class="btn btn-ghost" id="open-settings" aria-haspopup="dialog">
+          API key
+        </button>
+      </div>
+    </header>
+
+    <p id="demo-banner" class="demo-banner" role="status">
+      Demo mode is on. These sample notes use bundled transcripts and browser speech, not live Grok.
+      Add your own xAI API key to transcribe, summarise, translate, and speak with Grok.
+    </p>
+
+    <main id="main" class="layout">
+      <section class="panel capture" aria-labelledby="capture-heading">
+        <div class="panel-head">
+          <h2 id="capture-heading">Capture a note</h2>
+          <p>Speak in any language. Grok Speech to Text detects it automatically.</p>
+        </div>
+
+        <div class="recorder">
+          <button
+            type="button"
+            class="record-btn"
+            id="record-btn"
+            aria-pressed="false"
+            aria-describedby="record-help"
+          >
+            <span class="record-dot" aria-hidden="true"></span>
+            <span id="record-label">Record</span>
+          </button>
+          <p class="timer" id="timer" aria-live="polite">00:00</p>
+          <p id="record-help" class="help">
+            Recording uses your microphone. Maximum length is three minutes.
+          </p>
+        </div>
+
+        <div class="upload-row">
+          <label class="btn btn-secondary" for="file-input">Upload audio</label>
+          <input
+            id="file-input"
+            class="visually-hidden"
+            type="file"
+            accept="audio/wav,audio/mpeg,audio/mp3,audio/webm,audio/ogg,audio/mp4,audio/x-m4a,.wav,.mp3,.webm,.ogg,.m4a,.mp4"
+          />
+          <p class="help">WAV, MP3, WebM, OGG, or M4A.</p>
+        </div>
+
+        <div class="sample-block">
+          <h3>Sample notes</h3>
+          <p class="help">Try the app without a key. Each sample is labelled as demo data.</p>
+          <ul id="sample-list" class="sample-list"></ul>
+        </div>
+      </section>
+
+      <section class="panel workspace" aria-labelledby="note-heading">
+        <div class="panel-head">
+          <h2 id="note-heading">Note</h2>
+          <p id="note-status" class="status" role="status">Choose a sample, or record with an API key.</p>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <p>No note yet. Open a sample on the left to see a transcript, summary, and playback.</p>
+        </div>
+
+        <article id="note-view" class="note-view" hidden>
+          <div class="note-meta">
+            <p id="demo-label" class="chip chip-demo" hidden>Demo sample</p>
+            <p class="chip">
+              Detected language:
+              <strong id="detected-lang">—</strong>
+            </p>
+            <p class="chip" id="duration-chip" hidden></p>
+          </div>
+
+          <div class="field">
+            <h3 id="original-heading">Original transcript</h3>
+            <p id="original-transcript" class="prose" aria-labelledby="original-heading"></p>
+          </div>
+
+          <div class="field">
+            <h3 id="transcript-heading">Transcript in listener language</h3>
+            <p id="transcript" class="prose" aria-labelledby="transcript-heading"></p>
+          </div>
+
+          <div class="field">
+            <h3 id="summary-heading">Summary</h3>
+            <p id="summary" class="prose" aria-labelledby="summary-heading"></p>
+          </div>
+
+          <div class="field">
+            <h3 id="actions-heading">Action items</h3>
+            <ul id="action-items" class="action-list" aria-labelledby="actions-heading"></ul>
+          </div>
+
+          <div class="listen">
+            <h3>Hear it in another language</h3>
+            <div class="listen-grid">
+              <div>
+                <label for="listener-lang">Listener language</label>
+                <select id="listener-lang"></select>
+              </div>
+              <div>
+                <label for="voice-id">Voice</label>
+                <select id="voice-id"></select>
+              </div>
+            </div>
+            <p id="playback-note" class="help"></p>
+            <div class="listen-actions">
+              <button type="button" class="btn btn-primary" id="play-btn">Play</button>
+              <button type="button" class="btn btn-secondary" id="stop-btn">Stop</button>
+              <button type="button" class="btn btn-secondary" id="download-btn">Download audio</button>
+            </div>
+            <audio id="player" controls hidden></audio>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel history" aria-labelledby="history-heading">
+        <div class="panel-head history-head">
+          <div>
+            <h2 id="history-heading">History</h2>
+            <p>Saved in this browser only.</p>
+          </div>
+          <button type="button" class="btn btn-ghost" id="clear-history">Clear history</button>
+        </div>
+        <ul id="history-list" class="history-list"></ul>
+        <p id="history-empty" class="help">No saved notes yet.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Static app for GitHub Pages. Your API key stays in this browser and is sent only to
+        <code>api.x.ai</code>.
+      </p>
+    </footer>
+
+    <dialog id="settings-dialog" aria-labelledby="settings-heading">
+      <form method="dialog" class="dialog-card" id="settings-form">
+        <h2 id="settings-heading">Your xAI API key</h2>
+        <p>
+          Paste a key from the xAI console. It is stored only in this browser’s localStorage and
+          never leaves your device except in requests to <code>api.x.ai</code>.
+        </p>
+        <label for="api-key">API key</label>
+        <input
+          id="api-key"
+          name="api-key"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="xai-…"
+        />
+        <p class="help">Leave demo mode on if you do not have a key yet.</p>
+        <div class="dialog-actions">
+          <button type="submit" class="btn btn-primary" value="save" id="save-key">Save key</button>
+          <button type="button" class="btn btn-secondary" id="clear-key">Clear key</button>
+          <button type="submit" class="btn btn-ghost" value="cancel">Close</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="samples.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
