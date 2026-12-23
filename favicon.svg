@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Grok Polyglot Notes">
+  <rect width="64" height="64" rx="16" fill="#1c1915"/>
+  <circle cx="32" cy="28" r="10" fill="#e8b15a"/>
+  <rect x="28" y="38" width="8" height="10" rx="2" fill="#e8b15a"/>
+  <path d="M20 50h24" stroke="#f4efe6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M46 18c4 3 4 9 0 12" fill="none" stroke="#7dcdc4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M18 18c-4 3-4 9 0 12" fill="none" stroke="#7dcdc4" stroke-width="3" stroke-linecap="round"/>
+</svg>
